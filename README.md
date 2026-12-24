@@ -1,7 +1,7 @@
 
 <p align="center">
     <a href="https://thomas-ferney.fr" target="_blank">
-        <img src="https://thomas-ferney.fr/images/github-ban-dev-kit.png" />
+        <img src=".github/images/banner.png" alt="PHP dev-kit" />
     </a>
 </p>
 
