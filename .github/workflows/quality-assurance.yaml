@@ -18,8 +18,8 @@ jobs:
         strategy:
             fail-fast: false
             matrix:
-                php: [ 8.0, 8.1, 8.2, 8.3, 8.4 ]
-                ecs: [ 11.*, 12.*, 13.* ]
+                php: [ "8.0", "8.1", "8.2", "8.3", "8.4", "8.5" ]
+                ecs: [ "12.*", "13.*" ]
 
         steps:
             -
@@ -37,7 +37,7 @@ jobs:
             -
                 name: Get Composer cache directory
                 id: composer-cache
-                run: echo "::set-output name=dir::$(composer config cache-files-dir)"
+                run: echo "dir=$(composer config cache-files-dir)" >> "$GITHUB_OUTPUT"
 
             -
                 name: Cache Composer
