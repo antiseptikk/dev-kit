@@ -16,45 +16,68 @@
 Installation
 --------------------
 
-1. Install this package:
+1. Allow the Composer plugin that registers the Slevomat sniffs, then install this package:
 
 ```bash
-    $ composer require --dev antiseptikk/dev-kit
+composer config allow-plugins.dealerdirect/phpcodesniffer-composer-installer true
+composer require --dev antiseptikk/dev-kit
 ```
-    
-2. Create a file named `ecs.php` in the root directory of your project.
+
+Without the first command, Composer asks whether to trust the plugin: answer yes.
+
+2. Create a file named `ecs.php` in the root directory of your project:
 
 ```php
-   <?php
+<?php
 
-   declare(strict_types=1);
-   
-   use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
-   use Symplify\EasyCodingStandard\ValueObject\Option;
-   
-   return static function (ECSConfig $config): void {
-       $config->import(__DIR__.'/vendor/antiseptikk/dev-kit/ecs.php');
-   
-       $config->parallel();
-       $config->paths(['src', 'tests']);
-       $config->skip([
-            InlineDocCommentDeclarationSniff::class . '.MissingVariable',
-            InlineDocCommentDeclarationSniff::class . '.NoAssignment',
-            VisibilityRequiredFixer::class => ['*Spec.php'],
-            '**/var/*',
-       ]);
-       $config->ruleWithConfiguration(PhpdocSeparationFixer::class, ['groups' => [['Given', 'When', 'Then']]]);
-       $config->ruleWithConfiguration(OrderedTypesFixer::class, ['null_adjustment' => 'always_last']);
-       $config->ruleWithConfiguration(NullableTypeDeclarationForDefaultNullValueFixer::class, ['use_nullable_type_declaration' => true]);
-   };
+declare(strict_types=1);
 
-  ```
+use Symplify\EasyCodingStandard\Config\ECSConfig;
+
+return ECSConfig::configure()
+    ->withPaths([__DIR__ . '/src', __DIR__ . '/tests'])
+    ->withSets([__DIR__ . '/vendor/antiseptikk/dev-kit/ecs.php']);
+```
+
+Requires Easy Coding Standard 12.2 or later.
 
 Usage
 --------------------
 
-**Coding Standard**
+Report the violations, without changing any file. The exit code is not zero if there is something to fix, so this is the command to run in CI:
 
 ```bash
-vendor/bin/ecs check src
+vendor/bin/ecs check
+```
+
+Fix them:
+
+```bash
+vendor/bin/ecs check --fix
+```
+
+Customization
+--------------------
+
+Use `withSkip()` to exclude paths or rules, and `withConfiguredRule()` to override the configuration of a rule:
+
+```php
+<?php
+
+declare(strict_types=1);
+
+use PhpCsFixer\Fixer\ClassNotation\VisibilityRequiredFixer;
+use PhpCsFixer\Fixer\Operator\ConcatSpaceFixer;
+use SlevomatCodingStandard\Sniffs\Commenting\InlineDocCommentDeclarationSniff;
+use Symplify\EasyCodingStandard\Config\ECSConfig;
+
+return ECSConfig::configure()
+    ->withPaths([__DIR__ . '/src', __DIR__ . '/tests'])
+    ->withSets([__DIR__ . '/vendor/antiseptikk/dev-kit/ecs.php'])
+    ->withSkip([
+        __DIR__ . '/src/Generated',
+        InlineDocCommentDeclarationSniff::class . '.MissingVariable',
+        VisibilityRequiredFixer::class => ['*/Legacy/*'],
+    ])
+    ->withConfiguredRule(ConcatSpaceFixer::class, ['spacing' => 'none']);
 ```
